@@ -1,0 +1,159 @@
+<?php
+header("Content-type: text/css; charset:UTF-8");
+?>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+body{
+    background:#fff5e8;
+    padding:20px;
+}
+.container{
+    max-width:1100px;
+    margin:0 auto;
+}
+header{
+    background:#ffd9b3;
+    text-align:center;
+    padding:25px;
+    border-radius:15px;
+    margin-bottom:20px;
+}
+h1{
+    color:#8b4513;
+    margin-bottom:8px;
+}
+.shop-info{
+    color:#666;
+    line-height:1.5;
+}
+.main{
+    display:flex;
+    gap:25px;
+    flex-wrap:wrap;
+}
+.products{
+    flex:2;
+    min-width:300px;
+}
+.cart{
+    flex:1;
+    min-width:300px;
+    background:#fff;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 2px 10px #00000015;
+}
+.tabs{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+.tab{
+    padding:8px 16px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    cursor:pointer;
+    background:#fff;
+}
+.tab.active{
+    background:#e69560;
+    color:#fff;
+    border-color:#e69560;
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:15px;
+}
+.card{
+    background:#fff;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 1px 6px #00000012;
+}
+.card img{
+    width:100%;
+    height:130px;
+    object-fit:cover;
+    cursor:pointer;
+}
+.info{
+    padding:10px;
+}
+.name{
+    font-weight:bold;
+    font-size:14px;
+    margin-bottom:4px;
+}
+.price{
+    color:#c65c39;
+    margin:6px 0;
+}
+.add{
+    width:100%;
+    border:none;
+    background:#e69560;
+    color:#fff;
+    padding:6px;
+    border-radius:5px;
+    cursor:pointer;
+}
+.cart-item{
+    display:flex;
+    justify-content:space-between;
+    padding:4px 0;
+    font-size:14px;
+}
+.total{
+    margin-top:15px;
+    padding-top:10px;
+    border-top:1px solid #eee;
+    font-weight:bold;
+    color:#c65c39;
+}
+.form-box input{
+    width:100%;
+    margin:5px 0;
+    padding:9px;
+    border:1px solid #ddd;
+    border-radius:6px;
+}
+.submit{
+    width:100%;
+    background:#c65c39;
+    color:#fff;
+    border:none;
+    padding:10px;
+    border-radius:8px;
+    margin-top:8px;
+    cursor:pointer;
+}
+.view-order-btn{
+    width:100%;
+    background:#ffd9b3;
+    color:#8b4513;
+    border:none;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+    cursor:pointer;
+}
+.order-page{
+    background:#fff;
+    padding:30px;
+    border-radius:15px;
+}
+.back-btn{
+    display:block;
+    text-align:center;
+    background:#e69560;
+    color:#fff;
+    text-decoration:none;
+    padding:12px;
+    border-radius:8px;
+    margin-top:20px;
+}

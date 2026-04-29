@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dumpling Shop</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+        body{background:#f8fff8;padding:20px}
+        .container{max-width:1100px;margin:0 auto}
+        header{text-align:center;padding:25px;background:#b3e5b3;border-radius:15px;margin-bottom:20px}
+        h1{color:#2d6a2d}
+        .main{display:flex;gap:25px;flex-wrap:wrap}
+        .products{flex:2;min-width:300px}
+        .cart{flex:1;min-width:300px;background:white;padding:22px;border-radius:15px}
+        .tabs{display:flex;gap:10px;margin-bottom:18px}
+        .tab{padding:9px 15px;background:#fff;border:1px solid #ddd;border-radius:10px;cursor:pointer}
+        .tab.active{background:#57b857;color:white}
+        .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+        .card{background:white;border-radius:10px;overflow:hidden}
+        .card img{width:100%;height:140px;cursor:pointer}
+        .info{padding:12px}
+        .add{width:100%;padding:7px;background:#57b857;color:white;border:none;border-radius:5px}
+        .total{font-weight:bold;margin-top:15px}
+        .form-box input{width:100%;padding:10px;margin:6px 0}
+        .submit{width:100%;padding:11px;background:#2d6a2d;color:white;border:none;border-radius:8px;margin-top:12px}
+        .order-btn{width:100%;padding:11px;background:#b3e5b3;color:#2d6a2d;border:none;border-radius:8px;margin-top:10px}
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🥟 Dumpling Shop</h1>
+        <p>🏠 Shop: Best Dumpling House | 📞 Tel: 123-456-7890 | 📍 Address: Food Street 123</p>
+    </header>
+    <div class="main">
+        <div class="products">
+            <div class="tabs">
+                <div class="tab active" onclick="cat('all')">All</div>
+                <div class="tab" onclick="cat('dumpling')">Dumpling</div>
+                <div class="tab" onclick="cat('soup')">Soup</div>
+                <div class="tab" onclick="cat('snack')">Snack</div>
+            </div>
+            <div class="grid" id="box"></div>
+        </div>
+        <div class="cart">
+            <h3>Shopping Cart</h3>
+            <div id="cart"></div>
+            <div class="total">Total: $<span id="sum">0.00</span></div>
+            <div class="form-box">
+                <input id="name" placeholder="Your Name">
+                <input id="phone" placeholder="Phone">
+                <input id="addr" placeholder="Address">
+            </div>
+            <button class="submit" onclick="submitOrder()">Submit Order</button>
+            <button class="order-btn" onclick="location.href='order_list.php'">My Orders</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const foods = [
+    {id:1,name:"Pork Dumpling",price:8.9,img:"IMG_3402 2.jpg",type:"dumpling",material:"Pork, Cabbage, Flour, Salt, Soy Sauce"},
+    {id:2,name:"Beef Dumpling",price:10.9,img:"IMG_3403 2.jpg",type:"dumpling",material:"Beef, Onion, Flour, Salt, Spices"},
+    {id:3,name:"Shrimp Dumpling",price:12.9,img:"IMG_3404 2.jpg",type:"dumpling",material:"Shrimp, Pork, Celery, Flour, Sesame Oil"},
+    {id:4,name:"Vegetable Dumpling",price:7.9,img:"IMG_3406 2.jpg",type:"dumpling",material:"Cabbage, Carrot, Mushroom, Flour, Salt"},
+    {id:5,name:"Hot Soup",price:6.9,img:"IMG_3405 2.jpg",type:"soup",material:"Bone Soup, Salt, Green Onion, Ginger"},
+    {id:6,name:"Spring Roll",price:5.9,img:"IMG_3408 2.jpg",type:"snack",material:"Flour, Cabbage, Carrot, Oil, Spices"}
+];
+
+let cart = [];
+let now = "all";
+
+function show() {
+    let box = document.getElementById("box");
+    box.innerHTML = "";
+    let list = now == "all" ? foods : foods.filter(f => f.type == now);
+    list.forEach(f => {
+        box.innerHTML += `
+        <div class="card">
+            <img src="${f.img}" onclick="alert('Ingredients: ${f.material}')">
+            <div class="info">
+                <div>${f.name}</div>
+                <div>$${f.price.toFixed(2)}</div>
+                <button class="add" onclick="add(${f.id})">Add</button>
+            </div>
+        </div>`;
+    });
+}
+
+function add(id) {
+    let f = foods.find(x => x.id == id);
+    let item = cart.find(x => x.id == id);
+    if (item) {
+        item.num++;
+    } else {
+        cart.push({ id: f.id, name: f.name, price: f.price, num: 1 });
+    }
+    update();
+}
+
+function update() {
+    let c = document.getElementById("cart");
+    let total = 0;
+    c.innerHTML = "";
+    cart.forEach(i => {
+        let s = i.price * i.num;
+        total += s;
+        c.innerHTML += `<div>${i.name} ×${i.num} $${s.toFixed(2)}</div>`;
+    });
+    document.getElementById("sum").innerText = total.toFixed(2);
+}
+
+function cat(t) {
+    now = t;
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+    event.target.classList.add('active');
+    show();
+}
+
+function submitOrder() {
+    let name = document.getElementById("name").value.trim();
+    let phone = document.getElementById("phone").value.trim();
+    let addr = document.getElementById("addr").value.trim();
+
+    if (cart.length === 0) {
+        alert("Please add items to cart first!");
+        return;
+    }
+    if (!name || !phone || !addr) {
+        alert("Please fill in all fields!");
+        return;
+    }
+
+    let order = {
+        customer: { name: name, phone: phone, addr: addr },
+        items: cart,
+        total: document.getElementById("sum").innerText,
+        time: new Date().toLocaleString()
+    };
+    localStorage.setItem("lastOrder", JSON.stringify(order));
+
+    alert("✅ Order Successful!\n\nShop: Best Dumpling House\nCustomer: " + name + "\nTotal: $" + order.total);
+    location.href = "order_list.php";
+}
+
+show();
+</script>
+</body>
+</html>

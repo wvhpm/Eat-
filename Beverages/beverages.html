@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Beverages Shop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🧋 Beverages Shop</h1>
+        <p>Phone: +1 (234) 567-8901 | Open: 10:00 - 23:00</p>
+    </header>
+
+    <div class="main">
+        <div class="products">
+            <div class="tabs">
+                <div class="tab active" onclick="cat('all')">All</div>
+                <div class="tab" onclick="cat('coffee')">Coffee</div>
+                <div class="tab" onclick="cat('milktea')">Milk Tea</div>
+                <div class="tab" onclick="cat('fruittea')">Fruit Tea</div>
+                <div class="tab" onclick="cat('smoothie')">Smoothie</div>
+            </div>
+            <div class="grid" id="box"></div>
+        </div>
+
+        <div class="cart">
+            <h3>Shopping Cart</h3>
+            <div id="cart"></div>
+            <div class="total">Total: $<span id="sum">0.00</span></div>
+
+            <div class="form-box">
+                <input id="name" placeholder="Your Name">
+                <input id="phone" placeholder="Phone">
+                <input id="addr" placeholder="Delivery Address">
+            </div>
+
+            <button class="submit" onclick="submitOrder()">Place Order</button>
+            <button class="order-btn" onclick="location.href='order.php'">My Orders</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const foods = [
+    // Coffee
+    {id:1,name:"Iced Latte",price:4.99,img:"IMG_3255.jpg",type:"coffee",material:"Espresso, Milk, Ice"},
+    {id:2,name:"Iced Americano",price:3.99,img:"1777276716113.JPG",type:"coffee",material:"Espresso, Water, Ice"},
+    {id:3,name:"Caramel Macchiato",price:5.29,img:"IMG_3260.JPG",type:"coffee",material:"Espresso, Caramel, Milk"},
+    {id:4,name:"Iced Mocha",price:5.49,img:"IMG_3262.JPG",type:"coffee",material:"Espresso, Chocolate, Milk"},
+    {id:5,name:"Vanilla Latte",price:5.19,img:"1777278063915.JPG",type:"coffee",material:"Espresso, Vanilla, Milk"},
+
+    // Milk Tea
+    {id:6,name:"Classic Milk Tea",price:4.59,img:"IMG_3264.JPG",type:"milktea",material:"Black Tea, Milk, Sugar"},
+    {id:7,name:"Taro Milk Tea",price:5.19,img:"IMG_3265.JPG",type:"milktea",material:"Taro, Milk, Tea"},
+    {id:8,name:"Matcha Milk Tea",price:5.39,img:"IMG_3268.JPG",type:"milktea",material:"Matcha, Milk, Tea"},
+    {id:9,name:"Lemon Honey Tea",price:4.39,img:"IMG_2031699409.JPG",type:"milktea",material:"Lemon, Honey, Green Tea"},
+    {id:10,name:"Oolong Milk Tea",price:4.89,img:"IMG_3270.JPG",type:"milktea",material:"Oolong, Milk, Sugar"},
+
+    // Fruit Tea
+    {id:11,name:"Iced Bubble Tea",price:4.79,img:"1777278319040.JPG",type:"fruittea",material:"Fruit Tea, Soda, Ice"},
+    {id:12,name:"Kiwi Green Tea",price:4.79,img:"19a9115e07f623b5ccf061990.jpeg",type:"fruittea",material:"Kiwi, Green Tea, Honey"},
+    {id:13,name:"Lemon Fruit Tea",price:4.29,img:"c4782eb57f8a60327cb7ed7f17.jpeg",type:"fruittea",material:"Lemon, Black Tea, Honey"},
+    {id:14,name:"Fresh Orange Juice",price:4.49,img:"IMG_3274.jpg",type:"fruittea",material:"Fresh Orange, Ice"},
+    {id:15,name:"Strawberry Yogurt Tea",price:4.99,img:"IMG_3275.JPG",type:"fruittea",material:"Strawberry, Yogurt, Tea"},
+
+    // Smoothie
+    {id:16,name:"Coconut Shake",price:5.29,img:"IMG_3276.JPG",type:"smoothie",material:"Coconut Milk, Ice"},
+    {id:17,name:"Avocado Smoothie",price:5.79,img:"IMG_3277.jpg",type:"smoothie",material:"Avocado, Milk, Honey"},
+    {id:18,name:"Mango Smoothie",price:5.49,img:"bc39444fd1dcae882b55fa35.jpeg",type:"smoothie",material:"Mango, Yogurt, Ice"},
+    {id:19,name:"Taro Smoothie",price:5.39,img:"IMG_3278.JPG",type:"smoothie",material:"Taro, Milk, Ice"},
+    {id:20,name:"Matcha Smoothie",price:5.59,img:"ecf74f522dffa7be21126c558f.jpeg",type:"smoothie",material:"Matcha, Milk, Ice"},
+    {id:21,name:"Green Grape Soda",price:4.89,img:"0ac64aab583baaa02532db43.png",type:"smoothie",material:"Grape, Soda, Green Tea"},
+    {id:22,name:"Mixed Berry Soda",price:4.99,img:"IMG_3271.JPG",type:"smoothie",material:"Mixed Berry, Soda, Tea"},
+    {id:23,name:"Fruit Yogurt Bowl",price:5.89,img:"02734526adc4d39cf0f32898f.jpg",type:"smoothie",material:"Mixed Fruit, Yogurt, Granola"}
+];
+
+let cart = [];
+let now = "all";
+
+function show() {
+    let box = document.getElementById("box");
+    box.innerHTML = "";
+    let list = now == "all" ? foods : foods.filter(f => f.type == now);
+    list.forEach(f => {
+        box.innerHTML += `
+        <div class="card">
+            <img src="${f.img}" onclick="alert('Ingredients: ${f.material}')">
+            <div class="info">
+                <div class="name">${f.name}</div>
+                <div class="price">$${f.price.toFixed(2)}</div>
+                <button class="add" onclick="add(${f.id})">Add</button>
+            </div>
+        </div>`;
+    });
+}
+
+function add(id) {
+    let f = foods.find(x => x.id == id);
+    let item = cart.find(x => x.id == id);
+    item ? item.num++ : cart.push({ id: f.id, name: f.name, price: f.price, num: 1 });
+    update();
+}
+
+function update() {
+    let c = document.getElementById("cart");
+    let total = 0;
+    c.innerHTML = "";
+    cart.forEach(i => {
+        let s = i.price * i.num;
+        total += s;
+        c.innerHTML += `<div class="cart-item">${i.name} ×${i.num} — $${s.toFixed(2)}</div>`;
+    });
+    document.getElementById("sum").innerText = total.toFixed(2);
+}
+
+function cat(t) {
+    now = t;
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+    event.target.classList.add('active');
+    show();
+}
+
+function submitOrder() {
+    let name = document.getElementById("name").value.trim();
+    let phone = document.getElementById("phone").value.trim();
+    let addr = document.getElementById("addr").value.trim();
+    let total = document.getElementById("sum").innerText;
+
+    if (!name || !phone || !addr || cart.length === 0) { 
+        alert("Please fill all fields!"); 
+        return; 
+    }
+
+    fetch("submit_order.php", {
+        method: "POST",
+        body: JSON.stringify({ name, phone, addr, items: cart, total })
+    }).then(res => res.text()).then(() => {
+        alert("Order Success!");
+        location.href = "order.php";
+    });
+}
+
+show();
+</script>
+</body>
+</html>

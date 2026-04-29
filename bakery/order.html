@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bakery Order</title>
+    <link rel="stylesheet" href="style.php">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>📋 Order Information</h1>
+    </header>
+    <div class="order-page">
+        <div id="orderBox"></div>
+        <a href="index.html" class="back-btn">Back to Bakery</a>
+    </div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("bakeryOrder") || "{}");
+let html = "";
+
+if(!data.list || data.list.length===0){
+    html = "<p style='text-align:center;font-size:16px;'>No order record</p>";
+}else{
+    html += `
+    <h3>👤 Customer Info</h3>
+    <p>Name：${data.cusName}</p>
+    <p>Phone：${data.cusPhone}</p>
+    <p>Address：${data.cusAddr}</p>
+    <p>Time：${data.time}</p>
+    <hr style="margin:15px 0;">
+
+    <h3>🛒 Order List</h3>
+    `;
+    data.list.forEach(item=>{
+        html += `<p>${item.name} × ${item.num}  ——  $${(item.price*item.num).toFixed(2)}</p>`;
+    });
+
+    html += `
+    <hr style="margin:15px 0;">
+    <p style="font-weight:bold;color:#c65c39;font-size:18px;">Total：$${data.total}</p>
+
+    <hr style="margin:15px 0;">
+    <h3>🏪 Shop Info</h3>
+    <p>Shop：Sweet Bakery House</p>
+    <p>Tel：987-654-3210</p>
+    <p>Address：Dessert Street 66</p>
+    `;
+}
+
+document.getElementById("orderBox").innerHTML = html;
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bakery Shop</title>
+    <link rel="stylesheet" href="style.php">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🍞 Sweet Bakery</h1>
+        <p class="shop-info">
+            🏠 Shop: Sweet Bakery<br>
+            📞 Tel: 987-654-3210<br>
+            📍 Address: Bakery Street 123
+        </p>
+    </header>
+
+    <div class="main">
+        <div class="products">
+            <div class="tabs">
+                <div class="tab active" onclick="cat('all')">All</div>
+                <div class="tab" onclick="cat('bread')">Bread</div>
+                <div class="tab" onclick="cat('cake')">Cake</div>
+                <div class="tab" onclick="cat('drink')">Drink</div>
+            </div>
+            <div class="grid" id="box"></div>
+        </div>
+
+        <div class="cart">
+            <h3>Shopping Cart</h3>
+            <div id="cart"></div>
+            <div class="total">Total: $<span id="sum">0.00</span></div>
+
+            <div class="form-box">
+                <input id="name" placeholder="Your Name">
+                <input id="phone" placeholder="Phone">
+                <input id="addr" placeholder="Address">
+            </div>
+
+            <button class="submit" onclick="submitOrder()">Submit Order</button>
+            <button class="view-order-btn" onclick="location.href='order_list.php'">My Orders</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const foods = [
+    {id:1,name:"Croissant",price:8.9,img:"IMG_3326.jpg",type:"bread",material:"Flour, Butter, Milk, Egg, Sugar"},
+    {id:2,name:"Toast",price:7.9,img:"IMG_3324.jpg",type:"bread",material:"Wheat, Water, Yeast, Salt"},
+    {id:3,name:"Strawberry Cake",price:25.9,img:"IMG_3330.jpg",type:"cake",material:"Cream, Strawberry, Cake Base"},
+    {id:4,name:"Cheese Cake",price:23.9,img:"IMG_3332.jpg",type:"cake",material:"Cheese, Cream, Butter"},
+    {id:5,name:"Latte",price:14.9,img:"IMG_3335.jpg",type:"drink",material:"Coffee, Milk, Foam"},
+    {id:6,name:"Orange Juice",price:12.9,img:"IMG_3336.jpg",type:"drink",material:"Fresh Orange, Water"}
+];
+
+let cart = [];
+let now = "all";
+
+function show() {
+    let box = document.getElementById("box");
+    box.innerHTML = "";
+    let list = now == "all" ? foods : foods.filter(f => f.type == now);
+    list.forEach(f => {
+        box.innerHTML += `
+        <div class="card">
+            <img src="${f.img}" onclick="alert('Ingredients: ${f.material}')">
+            <div class="info">
+                <div class="name">${f.name}</div>
+                <div class="price">$${f.price.toFixed(2)}</div>
+                <button class="add" onclick="add(${f.id})">Add</button>
+            </div>
+        </div>`;
+    });
+}
+
+function add(id) {
+    let f = foods.find(x => x.id == id);
+    let item = cart.find(x => x.id == id);
+    if (item) {
+        item.num++;
+    } else {
+        cart.push({ id: f.id, name: f.name, price: f.price, num: 1 });
+    }
+    update();
+}
+
+function update() {
+    let c = document.getElementById("cart");
+    let total = 0;
+    c.innerHTML = "";
+    cart.forEach(i => {
+        let s = i.price * i.num;
+        total += s;
+        c.innerHTML += `<div class="cart-item"><span>${i.name} ×${i.num}</span><span>$${s.toFixed(2)}</span></div>`;
+    });
+    document.getElementById("sum").innerText = total.toFixed(2);
+}
+
+function cat(t) {
+    now = t;
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+    event.target.classList.add('active');
+    show();
+}
+
+function submitOrder() {
+    let name = document.getElementById("name").value.trim();
+    let phone = document.getElementById("phone").value.trim();
+    let addr = document.getElementById("addr").value.trim();
+
+    if (cart.length === 0) {
+        alert("Cart is empty!");
+        return;
+    }
+    if (!name || !phone || !addr) {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    let order = {
+        customer: { name, phone, addr },
+        items: cart,
+        total: document.getElementById("sum").innerText,
+        time: new Date().toLocaleString()
+    };
+    localStorage.setItem("lastOrder", JSON.stringify(order));
+
+    alert("✅ Order Success!\n\nShop: Sweet Bakery\nCustomer: " + name + "\nTotal: $" + order.total);
+    location.href = "order_list.php";
+}
+
+show();
+</script>
+</body>
+</html>
